@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mega Store</title>
+  <title>Mega Store clothing product on 50% off </title>
   <meta name="description" content="Discover premium apparel, stylish outfits, and exclusive fashion collections.">
   <meta property="og:title" content="Premium Fashion Store">
   <meta property="og:description" content="Discover premium apparel, stylish outfits, and exclusive fashion collections.">
-   <!-- KAYBO Favicon -->
+   <!-- mega Favicon -->
 <link rel="icon" type="image/png"
-href="https://i.ibb.co/0R8RGqsm/file-0000000028dc820784541b310e0692bb.png">
+href="https://i.ibb.co/JRBr5kHh/Picsart-26-11-01-14-19-07-391.jpg">
 
 <link rel="apple-touch-icon"
-href="https://i.ibb.co/0R8RGqsm/file-0000000028dc820784541b310e0692bb.png">
+href="https://i.ibb.co/JRBr5kHh/Picsart-26-11-01-14-19-07-391.jpg">
 
 <!-- KAYBO Organization Logo for Google -->
 <script type="application/ld+json">
@@ -385,7 +385,8 @@ href="https://i.ibb.co/0R8RGqsm/file-0000000028dc820784541b310e0692bb.png">
     .carousel-container {
       position: relative;
       width: 100%;
-      height: 220px;
+      aspect-ratio: 16 / 9;   /* har screen par perfect 16:9 banner */
+      max-height: 520px;      /* bohot bade screens par slider zyada tall na ho */
       border-radius: var(--radius-lg);
       overflow: hidden;
       background: var(--bg-card);
@@ -395,15 +396,21 @@ href="https://i.ibb.co/0R8RGqsm/file-0000000028dc820784541b310e0692bb.png">
       user-select: none;
     }
 
-    @media (min-width: 640px) {
+    /* Purane browsers jo aspect-ratio support nahi karte, unke liye fallback */
+    @supports not (aspect-ratio: 16 / 9) {
       .carousel-container {
-        height: 320px;
+        height: 220px;
+        padding-top: 0;
       }
     }
-
+    @media (min-width: 640px) {
+      @supports not (aspect-ratio: 16 / 9) {
+        .carousel-container { height: 320px; }
+      }
+    }
     @media (min-width: 1024px) {
-      .carousel-container {
-        height: 400px;
+      @supports not (aspect-ratio: 16 / 9) {
+        .carousel-container { height: 420px; }
       }
     }
 
@@ -453,6 +460,12 @@ href="https://i.ibb.co/0R8RGqsm/file-0000000028dc820784541b310e0692bb.png">
       font-size: 13px;
       opacity: 0.9;
       text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    /* Arrows & dots hidden: banner image ka apna design hi kaafi hai */
+    .carousel-arrow,
+    .carousel-dots {
+      display: none !important;
     }
 
     .carousel-arrow {
@@ -1713,12 +1726,9 @@ href="https://i.ibb.co/0R8RGqsm/file-0000000028dc820784541b310e0692bb.png">
         const slide = document.createElement("a");
         slide.className = "carousel-slide";
         slide.href = slider.link || "category.html";
+        // Admin banner ke design ke upar koi text/overlay nahi dikhega
         slide.innerHTML = `
           ${progressiveImgTag(slider.image || slider.imageUrl || '', slider.title || 'Slide')}
-          <div class="carousel-slide-overlay">
-            <h3 class="carousel-slide-title">${slider.title || ''}</h3>
-            <p class="carousel-slide-desc">${slider.subtitle || ''}</p>
-          </div>
         `;
         track.appendChild(slide);
 
@@ -1805,14 +1815,19 @@ href="https://i.ibb.co/0R8RGqsm/file-0000000028dc820784541b310e0692bb.png">
       db.ref("sliders").on("value", (snapshot) => {
         const val = snapshot.val();
         if (val) {
-          const loaded = Object.keys(val).map(key => ({ id: key, ...val[key] })).filter(s => s.active !== false);
+          // Admin uploads newest slide sabse pehle dikhna chahiye
+          const loaded = Object.keys(val)
+            .map(key => ({ id: key, ...val[key] }))
+            .filter(s => s.active !== false && (s.image || s.imageUrl))
+            .sort((a, b) => (b.createdAt || b.order || 0) - (a.createdAt || a.order || 0));
           if (loaded.length > 0) {
             sliderList = loaded;
             initCarousel();
             return;
           }
         }
-        // If empty in database, initialize with defaults and save
+        // Database empty hai to sirf locally default banners dikhao,
+        // Firebase mein KUCHH mat likho (admin ke slides overwrite na hon)
         sliderList = defaultSliders;
         initCarousel();
       }, (err) => {
@@ -2359,9 +2374,9 @@ href="https://i.ibb.co/0R8RGqsm/file-0000000028dc820784541b310e0692bb.png">
       defaultProducts.forEach(prod => {
         db.ref("products/" + prod.id).set(prod).catch(() => {});
       });
-      defaultSliders.forEach(slider => {
-        db.ref("sliders/" + slider.id).set(slider).catch(() => {});
-      });
+      // Sliders are managed ONLY from the admin panel (ImageSlider.html).
+      // Do NOT seed default sliders into Firebase here, otherwise they
+      // overwrite/clutter the custom slides uploaded by the admin.
     }
 
     // Initialize Page
