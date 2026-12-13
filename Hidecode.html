@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Payment - Secure Checkout</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+    body { background:linear-gradient(135deg,#0f2027,#203a43,#2c5364); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .card { background:#fff; width:100%; max-width:420px; border-radius:16px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+    .head { background:#2b6cf6; color:#fff; padding:24px; text-align:center; }
+    .head h1 { font-size:20px; }
+    .head p { font-size:13px; opacity:.85; margin-top:6px; }
+    .body { padding:24px; }
+    .order-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px dashed #ddd; font-size:14px; }
+    .order-row span:last-child { font-weight:600; }
+    .total { font-size:18px; font-weight:700; color:#2b6cf6; border:none; }
+    .secure { display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; color:#666; margin:16px 0 12px; }
+    .razorpay-box { text-align:center; padding:8px 0 4px; }
+    .foot { background:#f7f9fc; text-align:center; padding:14px; font-size:12px; color:#888; }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <div class="head">
+        <h1>🛒 Order Payment</h1>
+        <p>Secure Checkout - Razorpay</p>
+    </div>
+    <div class="body">
+        <div class="order-row"><span>Order ID</span><span>#ORD-1024</span></div>
+        <div class="order-row"><span>Product</span><span>Your Product Name</span></div>
+        <div class="order-row"><span>Quantity</span><span>1</span></div>
+        <div class="order-row total"><span>Total Amount</span><span>₹499.00</span></div>
+
+        <div class="secure">🔒 100% Secure Payment by Razorpay</div>
+
+        <div class="razorpay-box">
+            <!-- Razorpay Payment Button -->
+            <form>
+                <script src="https://checkout.razorpay.com/v1/payment-button.js"
+                    data-payment_button_id="pl_TucmTdUOZpEaGY" async> </script>
+            </form>
+        </div>
+    </div>
+    <div class="foot">UPI • Cards • NetBanking • Wallets sab supported</div>
+</div>
+
+</body>
+</html>
